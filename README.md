@@ -1,23 +1,34 @@
-# 26_2-UMA-ABORDAGEM-PARA-A-SIMULACAO-DO-STREAMING-DE-FLUXO-DASH-TV-3.0
-Trabalho de Conclusão de Curso sobre a inserção de eventos em streaming DASH
+# Uma abordagem para a simulação do streaming de fluxo DASH no cenário da TV 3.0
 
-# Go-Events
+Trabalho de Conclusão de Curso sobre a inserção e o monitoramento de eventos
+em streaming MPEG-DASH.
 
-## Objetivo
+## Informações acadêmicas
+
+| Item | Informação |
+| --- | --- |
+| Instituição | Universidade Federal de Ciência e Inovação do Rio de Janeiro (UFCIRJ) |
+| Aluna | Gabriela de Lacerda Silva |
+| Orientador | Joel dos Santos, D.Sc. |
+| Semestre de defesa | 2026.2 |
+
+## Componente Go-Events
+
+### Objetivo
 
 O Go-Events monitora um manifesto MPEG-DASH (MPD), identifica eventos
 interativos ativos e publica seus dados no broker MQTT. O serviço não insere
 eventos no manifesto: ele lê a sinalização existente e a encaminha aos
 assinantes.
 
-## Contexto
+### Contexto
 
 O serviço recebe a URL do vídeo pelo MQTT e consulta periodicamente o MPD.
 A posição da transmissão é estimada pelo último segmento anunciado no
 manifesto, não pela posição exata de reprodução no receptor. Os eventos são
 comparados com essa posição para determinar qual ação deve estar ativa.
 
-## Arquitetura geral
+### Arquitetura geral
 
 ```text
 GingaDistrib                 Go-Events                         Receptor
@@ -31,7 +42,7 @@ GingaDistrib                 Go-Events                         Receptor
 O broker MQTT intermedeia tanto o recebimento da URL quanto a publicação dos
 eventos.
 
-## Execução
+### Execução
 
 Requisitos:
 
@@ -59,7 +70,7 @@ URLs HTTP ou HTTPS são usadas diretamente. Caminhos iniciados por
 Uma nova URL substitui o monitoramento anterior; uma mensagem vazia o encerra.
 Uma URL igual à que está sendo monitorada não reinicia o serviço.
 
-## Tópicos MQTT
+### Tópicos MQTT
 
 | Tópico | Operação | Conteúdo |
 | --- | --- | --- |
@@ -84,24 +95,24 @@ removendo o estado retido no broker. O monitoramento também tenta limpar esse
 estado ao ser cancelado. Enquanto há uma mensagem retida, novos assinantes
 podem recebê-la ao se inscrever.
 
-## Arquitetura da aplicação
+### Arquitetura da aplicação
 
-### `main.go`
+#### `main.go`
 
 Conecta-se ao broker, inscreve-se no tópico da URL e inicia ou cancela o
 monitoramento conforme as mensagens recebidas.
 
-### Config
+#### Config
 
 `config/config.go` inicializa o cliente MQTT e configura a reconexão
 automática.
 
-### Models
+#### Models
 
 `models/models.go` define as estruturas usadas para interpretar o MPD, os
 eventos e as mensagens JSON publicadas.
 
-### Services
+#### Services
 
 `services/monitor.go` consulta o MPD imediatamente e, depois, a cada segundo,
 com timeout HTTP de três segundos. Em cada consulta válida, o serviço:
@@ -128,10 +139,10 @@ Os limites são obtidos de `seg_start` e `seg_end` no JSON ou, quando o valor
 correspondente é zero, dos atributos `segStart` e `segEnd` do elemento.
 Eventos com JSON inválido ou intervalo inválido são ignorados.
 
-### Verificar Tópicos mosquitto
+### Verificar tópicos MQTT
 
 mosquitto_sub -h localhost -p 1883 -t '#' -v
 
-### Descobrir o ultimo segmento de um vídeo
+### Descobrir o último segmento de um vídeo
 
 ffprobe -v error -show_entries format=duration -of csv=p=0 public/counter.mp4
